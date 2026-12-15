@@ -22,7 +22,6 @@ $routes->get('outgoing', 'Home::page/outgoing', ['filter' => 'auth']);
 $routes->get('dispositions', 'Home::page/dispositions', ['filter' => 'auth']);
 $routes->get('reports', 'Home::page/reports', ['filter' => 'auth']);
 $routes->get('references', 'Home::page/references', ['filter' => 'auth']);
-$routes->get('destination-fields', 'Home::page/destination-fields', ['filter' => 'auth']);
 $routes->get('settings', 'Home::page/settings', ['filter' => 'auth']);
 $routes->get('users', 'Home::page/users', ['filter' => 'auth']);
 
@@ -34,6 +33,9 @@ $routes->group('api', ['filter' => 'auth'], static function ($routes): void {
     $routes->put('incoming/(:segment)', 'CorrespondenceApi::updateIncoming/$1');
     $routes->delete('incoming/(:segment)', 'CorrespondenceApi::deleteIncoming/$1');
     $routes->post('outgoing', 'CorrespondenceApi::createOutgoing');
+    $routes->get('outgoing/next-number', 'CorrespondenceApi::nextOutgoingNumber');
+    $routes->post('outgoing/attachment', 'CorrespondenceApi::uploadOutgoingAttachment');
+    $routes->get('outgoing/(:segment)/attachment', 'CorrespondenceApi::downloadOutgoingAttachment/$1');
     $routes->put('outgoing/(:segment)', 'CorrespondenceApi::updateOutgoing/$1');
     $routes->delete('outgoing/(:segment)', 'CorrespondenceApi::deleteOutgoing/$1');
     $routes->post('dispositions', 'CorrespondenceApi::createDisposition');

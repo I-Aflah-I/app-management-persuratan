@@ -20,7 +20,6 @@
           'dispositions'     => site_url('dispositions'),
           'reports'          => site_url('reports'),
           'references'       => site_url('references'),
-          'destination-fields' => site_url('destination-fields'),
           'settings'         => site_url('settings'),
           'users'            => site_url('users'),
       ], JSON_UNESCAPED_SLASHES), 'attr') ?>"
@@ -33,7 +32,8 @@
       data-org-name="<?= esc($organization['name'], 'attr') ?>"
       data-logo-url="<?= esc($organization['logo_url'] ?? '', 'attr') ?>"
       data-public-url="<?= esc(site_url('public'), 'attr') ?>"
-      data-backup-url="<?= esc(site_url('admin/backup.sql'), 'attr') ?>">
+      data-backup-url="<?= esc(site_url('admin/backup.sql'), 'attr') ?>"
+      data-backup-zip-url="<?= esc(site_url('admin/backup.zip'), 'attr') ?>">
 <div class="app">
     <?= $this->include('partials/sidebar') ?>
     <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Tutup menu navigasi" tabindex="-1" hidden onclick="toggleSidebar(false)"></button>
@@ -54,7 +54,6 @@
 <script src="<?= asset_url('assets/js/pages/dispositions.js') ?>" defer></script>
 <script src="<?= asset_url('assets/js/pages/reports.js') ?>" defer></script>
 <script src="<?= asset_url('assets/js/pages/references.js') ?>" defer></script>
-<script src="<?= asset_url('assets/js/pages/destination-fields.js') ?>" defer></script>
 <script src="<?= asset_url('assets/js/pages/settings.js') ?>" defer></script>
 <script src="<?= asset_url('assets/js/pages/users.js') ?>" defer></script>
 <script src="<?= asset_url('assets/js/interactions.js') ?>" defer></script>
