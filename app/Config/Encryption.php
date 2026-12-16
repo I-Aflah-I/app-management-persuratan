@@ -23,6 +23,24 @@ class Encryption extends BaseConfig
      */
     public string $key = '';
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        $key = getenv('ENCRYPTION_KEY');
+        if ($key === false || $key === '') {
+            return;
+        }
+
+        if (str_starts_with($key, 'hex2bin:')) {
+            $key = hex2bin(substr($key, 8));
+        } elseif (str_starts_with($key, 'base64:')) {
+            $key = base64_decode(substr($key, 7), true);
+        }
+
+        $this->key = $key;
+    }
+
     /**
      * --------------------------------------------------------------------------
      * Previous Encryption Keys
