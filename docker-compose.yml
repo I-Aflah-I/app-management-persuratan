@@ -23,7 +23,7 @@ services:
       - no-new-privileges:true
 
   db:
-    image: mysql:8.4
+    image: mysql:9.7.4.1@sha256:2649e23cc0ddb47550b1d4159662390e43a2326a190ae40365479ef94bded9c0
     restart: unless-stopped
     env_file: .env
     volumes:
