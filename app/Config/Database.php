@@ -8,7 +8,7 @@ use CodeIgniter\Database\Config;
  * Database Configuration
  */
 class Database extends Config
-{
+{		
     /**
      * The directory that holds the Migrations and Seeds directories.
      */
@@ -200,6 +200,9 @@ class Database extends Config
         $this->default['database'] = getenv('DB_NAME') ?: getenv('MYSQL_DATABASE') ?: '';
         $this->default['port']     = (int) (getenv('DB_PORT') ?: 3306);
         $this->default['DBDebug']  = ENVIRONMENT !== 'production';
+        $this->default['encrypt']  = env('DB_SSL', false)
+            ? ['ssl_ca' => env('DB_SSL_CA')]
+            : false;
 
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
