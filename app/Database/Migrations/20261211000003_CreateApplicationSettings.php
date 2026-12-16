@@ -9,7 +9,7 @@ class CreateApplicationSettings extends Migration
     public function up()
     {
         $this->forge->addField([
-            'id' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true],
+            'id' => ['type' => 'CHAR', 'constraint' => 36],
             'organization_name' => ['type' => 'VARCHAR', 'constraint' => 180, 'default' => 'Ruang Arsip'],
             'address' => ['type' => 'TEXT', 'null' => true],
             'contact' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
@@ -21,7 +21,7 @@ class CreateApplicationSettings extends Migration
         $this->forge->createTable('application_settings', true);
 
         $this->db->table('application_settings')->insert([
-            'id' => 1,
+            'id' => '00000000-0000-4000-8000-000000000001',
             'organization_name' => 'Ruang Arsip',
             'public_enabled' => 0,
             'updated_at' => date('Y-m-d H:i:s'),

@@ -16,7 +16,7 @@ class AuthFilter implements FilterInterface
             return redirect()->to(site_url('login'));
         }
 
-        $user = (new UserModel())->find((int) $identity['id']);
+        $user = (new UserModel())->find($identity['id']);
         if (! $user || ! (bool) $user['is_active']) {
             session()->destroy();
             if (str_starts_with(trim($request->getUri()->getPath(), '/'), 'api/')) {
@@ -27,7 +27,7 @@ class AuthFilter implements FilterInterface
         }
 
         session()->set('auth_user', [
-            'id' => (int) $user['id'],
+            'id' => $user['id'],
             'username' => $user['username'],
             'full_name' => $user['full_name'],
             'role' => $user['role'],

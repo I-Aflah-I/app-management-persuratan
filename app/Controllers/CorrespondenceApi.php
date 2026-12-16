@@ -60,7 +60,7 @@ class CorrespondenceApi extends BaseController
                 'comment' => $approval['comment'] ?? '',
                 'decidedAt' => $approval['decided_at'],
                 'approver' => $approval['approver'],
-                'approverId' => (int) $approval['approver_user_id'],
+                'approverId' => $approval['approver_user_id'],
             ];
         }
         $auditRows = [];
@@ -172,7 +172,8 @@ class CorrespondenceApi extends BaseController
                 $db->table('incoming_letters')->where('id', $existing['id'])->update($fields);
                 $id = $fields['record_key'] ?? $existing['record_key'];
             } else {
-                $fields['created_by'] = (int) session()->get('auth_user')['id'];
+                $fields['id'] = \App\Libraries\Uuid::v4();
+                $fields['created_by'] = session()->get('auth_user')['id'];
                 $db->table('incoming_letters')->insert($fields);
                 $id = $fields['record_key'];
             }
@@ -261,7 +262,8 @@ class CorrespondenceApi extends BaseController
                 $db->table('outgoing_letters')->where('id', $existing['id'])->update($fields);
                 $id = $fields['record_key'] ?? $existing['record_key'];
             } else {
-                $fields['created_by'] = (int) session()->get('auth_user')['id'];
+                $fields['id'] = \App\Libraries\Uuid::v4();
+                $fields['created_by'] = session()->get('auth_user')['id'];
                 $db->table('outgoing_letters')->insert($fields);
                 $id = $fields['record_key'];
             }
@@ -427,7 +429,7 @@ class CorrespondenceApi extends BaseController
         $instruction = $this->text($input, 'instruction', 10000);
         $date = $this->validDate($input['date'] ?? null);
         $deadline = empty($input['deadline']) ? null : $this->validDate($input['deadline']);
-        $recipientIds = array_values(array_unique(array_filter(array_map('intval', $input['recipientUserIds'] ?? []))));
+        $recipientIds = array_values(array_unique(array_filter($input['recipientUserIds'] ?? [], 'is_string')));
 
         if ($letterKey === '' || $target === '' || $instruction === '' || $date === null || (! empty($input['deadline']) && $deadline === null) || $recipientIds === []) {
             return $this->error('Lengkapi surat, tujuan, instruksi, dan tanggal disposisi.', 422);
@@ -444,7 +446,7 @@ class CorrespondenceApi extends BaseController
         }
 
         $activeRecipients = $db->table('users')->select('id')->where('is_active', 1)->whereIn('id', $recipientIds)->get()->getResultArray();
-        $recipientIds = array_map('intval', array_column($activeRecipients, 'id'));
+        $recipientIds = array_column($activeRecipients, 'id');
         if ($recipientIds === []) {
             return $this->error('Pilih minimal satu penerima aktif.', 422);
         }
@@ -462,14 +464,16 @@ class CorrespondenceApi extends BaseController
                 'deadline' => $deadline,
                 'status' => 'Menunggu',
                 'recipient_user_ids' => json_encode($recipientIds),
-                'created_by' => (int) session()->get('auth_user')['id'],
+                'id' => \App\Libraries\Uuid::v4(),
+                'created_by' => session()->get('auth_user')['id'],
             ]);
-            $dispositionId = (int) $db->insertID();
+            $dispositionId = $db->table('dispositions')->where('record_key', $recordKey)->get()->getRowArray()['id'];
             foreach ($workflow as $index => $approverId) {
                 $db->table('disposition_approvals')->insert([
+                    'id' => \App\Libraries\Uuid::v4(),
                     'disposition_id' => $dispositionId,
                     'stage_order' => $index + 1,
-                    'approver_user_id' => (int) $approverId,
+                    'approver_user_id' => $approverId,
                     'status' => 'Menunggu',
                 ]);
             }
@@ -529,7 +533,7 @@ class CorrespondenceApi extends BaseController
         if (! $disposition) {
             return $this->error('Disposisi tidak ditemukan.', 404);
         }
-        $userId = (int) session()->get('auth_user')['id'];
+        $userId = session()->get('auth_user')['id'];
         $approvals = $db->table('disposition_approvals')->where('disposition_id', $disposition['id'])->orderBy('stage_order')->get()->getResultArray();
         $pending = null;
         foreach ($approvals as $approval) {
@@ -538,7 +542,7 @@ class CorrespondenceApi extends BaseController
                 break;
             }
         }
-        if (! $pending || (int) $pending['approver_user_id'] !== $userId || ! in_array($pending['status'], ['Menunggu', 'Ditolak'], true)) {
+        if (! $pending || $pending['approver_user_id'] !== $userId || ! in_array($pending['status'], ['Menunggu', 'Ditolak'], true)) {
             return $this->error('Anda bukan penyetuju tahap yang sedang aktif.', 403);
         }
         $db->transBegin();
@@ -568,21 +572,22 @@ class CorrespondenceApi extends BaseController
         if (! is_array($workflow) || count($workflow) > 10) {
             return $this->error('Alur persetujuan harus berupa maksimal 10 tahap.', 422);
         }
-        $workflow = array_values(array_map('intval', $workflow));
-        if (count(array_unique($workflow)) !== count($workflow) || in_array(0, $workflow, true)) {
+        $workflowInput = $workflow;
+        $workflow = array_values(array_filter($workflowInput, static fn ($id): bool => is_string($id) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $id) === 1));
+        if (count($workflow) !== count($workflowInput) || count(array_unique($workflow)) !== count($workflow)) {
             return $this->error('Setiap tahap harus memakai penyetuju yang berbeda.', 422);
         }
         $db = db_connect();
         if ($workflow !== []) {
             $active = $db->table('users')->select('id')->where('is_active', 1)->whereIn('id', $workflow)->get()->getResultArray();
-            $activeIds = array_map('intval', array_column($active, 'id'));
+            $activeIds = array_column($active, 'id');
             if (array_diff($workflow, $activeIds) !== []) {
                 return $this->error('Semua penyetuju harus merupakan akun aktif.', 422);
             }
         }
         $previous = $this->settings()['approval_workflow'];
         $db->transBegin();
-        $db->table('application_settings')->where('id', 1)->update([
+        $db->table('application_settings')->where('id', '00000000-0000-4000-8000-000000000001')->update([
             'approval_workflow' => json_encode($workflow),
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
@@ -593,12 +598,12 @@ class CorrespondenceApi extends BaseController
 
     public function notifications(): ResponseInterface
     {
-        $userId = (int) session()->get('auth_user')['id'];
+        $userId = session()->get('auth_user')['id'];
         $rows = db_connect()->table('dispositions')->where('deadline <', date('Y-m-d'))->where('status !=', 'Selesai')->get()->getResultArray();
         $overdue = [];
         foreach ($rows as $row) {
             $recipients = json_decode((string) ($row['recipient_user_ids'] ?? ''), true) ?: [];
-            if (in_array($userId, array_map('intval', $recipients), true)) {
+            if (in_array($userId, $recipients, true)) {
                 $overdue[] = ['id' => $row['record_key'], 'type' => 'overdue', 'target' => $row['target'], 'deadline' => $row['deadline']];
             }
         }
@@ -609,7 +614,7 @@ class CorrespondenceApi extends BaseController
         $new = [];
         foreach ($fresh as $event) {
             $after = json_decode((string) $event['after_data'], true) ?: [];
-            if (in_array($userId, array_map('intval', $after['recipients'] ?? []), true)) {
+            if (in_array($userId, $after['recipients'] ?? [], true)) {
                 $new[] = ['id' => $event['record_key'], 'type' => 'disposition', 'target' => $after['target'] ?? '', 'at' => $event['created_at']];
             }
         }
@@ -699,7 +704,8 @@ class CorrespondenceApi extends BaseController
                 $fields['classification'] = trim((string) ($data['klasifikasi'] ?? '')) ?: null;
                 $fields['note'] = trim((string) ($data['keterangan'] ?? '')) ?: null;
                 $fields['is_public'] = 0;
-                $fields['created_by'] = (int) session()->get('auth_user')['id'];
+                $fields['id'] = \App\Libraries\Uuid::v4();
+                $fields['created_by'] = session()->get('auth_user')['id'];
                 $db->table($kind === 'incoming' ? 'incoming_letters' : 'outgoing_letters')->insert($fields);
                 AuditTrail::record('imported', $kind, $key, null, $fields);
             }
@@ -784,7 +790,7 @@ class CorrespondenceApi extends BaseController
         }
 
         try {
-            db_connect()->table('letter_references')->insert(['category' => $category, 'value' => $value]);
+            db_connect()->table('letter_references')->insert(['id' => \App\Libraries\Uuid::v4(), 'category' => $category, 'value' => $value]);
         } catch (\Throwable $exception) {
             return $this->error('Referensi sudah ada atau tidak dapat disimpan.', 409);
         }
@@ -928,7 +934,7 @@ class CorrespondenceApi extends BaseController
                 if (! $incomingLetter) {
                     return $this->error('Surat masuk yang dibalas tidak ditemukan.', 422);
                 }
-                $fields['reply_to_incoming_id'] = (int) $incomingLetter['id'];
+                $fields['reply_to_incoming_id'] = $incomingLetter['id'];
             } else {
                 $fields['reply_to_incoming_id'] = null;
             }

@@ -12,8 +12,8 @@ final class AuditTrailTest extends CIUnitTestCase
         $db = db_connect();
         $db->query('DROP TABLE IF EXISTS db_audit_events');
         $db->query('CREATE TABLE db_audit_events (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            actor_user_id INTEGER NULL,
+            id CHAR(36) PRIMARY KEY,
+            actor_user_id CHAR(36) NULL,
             action VARCHAR(40) NOT NULL,
             record_type VARCHAR(40) NOT NULL,
             record_key VARCHAR(80) NOT NULL,
@@ -33,18 +33,19 @@ final class AuditTrailTest extends CIUnitTestCase
 
     public function testRecordsActorAndUnicodeSnapshots(): void
     {
-        session()->set('auth_user', ['id' => 42]);
+        $actorId = '93478b79-a979-4d9a-a189-3a84de9cf272';
+        session()->set('auth_user', ['id' => $actorId]);
 
         AuditTrail::record('update', 'incoming', 'IN-001', ['subject' => 'Old'], ['subject' => 'Rapat 東京']);
 
         $event = db_connect()->table('audit_events')->get()->getRowArray();
 
-        $this->assertSame(42, (int) $event['actor_user_id']);
+        $this->assertSame($actorId, $event['actor_user_id']);
         $this->assertSame('update', $event['action']);
         $this->assertSame('incoming', $event['record_type']);
         $this->assertSame('IN-001', $event['record_key']);
         $this->assertSame(['subject' => 'Old'], json_decode($event['before_data'], true));
-        $this->assertSame(['subject' => 'Rapat'], json_decode($event['after_data'], true));
+        $this->assertSame(['subject' => 'Rapat 東京'], json_decode($event['after_data'], true));
     }
 
     public function testAllowsUnauthenticatedActorAndNullSnapshots(): void

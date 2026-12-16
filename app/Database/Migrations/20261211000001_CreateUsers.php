@@ -10,10 +10,8 @@ class CreateUsers extends Migration
     {
         $this->forge->addField([
             'id' => [
-                'type'           => 'INT',
-                'constraint'     => 10,
-                'unsigned'       => true,
-                'auto_increment' => true,
+                'type'       => 'CHAR',
+                'constraint' => 36,
             ],
             'username' => [
                 'type'       => 'VARCHAR',

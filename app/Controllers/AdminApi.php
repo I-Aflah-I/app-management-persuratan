@@ -37,7 +37,7 @@ class AdminApi extends BaseController
             return $this->error('Nilai pengaturan tidak valid.');
         }
 
-        db_connect()->table('application_settings')->where('id', 1)->update([
+        db_connect()->table('application_settings')->where('id', '00000000-0000-4000-8000-000000000001')->update([
             'organization_name' => $name,
             'address' => $address ?: null,
             'contact' => $contact ?: null,
@@ -75,7 +75,7 @@ class AdminApi extends BaseController
         }
 
         $previous = $organization->settings()['logo_path'];
-        db_connect()->table('application_settings')->where('id', 1)->update([
+        db_connect()->table('application_settings')->where('id', '00000000-0000-4000-8000-000000000001')->update([
             'logo_path'  => $filename,
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
@@ -94,7 +94,7 @@ class AdminApi extends BaseController
 
         $organization = new Organization();
         $previous = $organization->settings()['logo_path'];
-        db_connect()->table('application_settings')->where('id', 1)->update([
+        db_connect()->table('application_settings')->where('id', '00000000-0000-4000-8000-000000000001')->update([
             'logo_path'  => null,
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
@@ -134,7 +134,9 @@ class AdminApi extends BaseController
             return $this->error('Username sudah digunakan.');
         }
 
+        $id = \App\Libraries\Uuid::v4();
         $users->insert([
+            'id' => $id,
             'username' => $fields['username'],
             'full_name' => $fields['full_name'],
             'password_hash' => password_hash($fields['password'], PASSWORD_DEFAULT),
@@ -142,10 +144,10 @@ class AdminApi extends BaseController
             'is_active' => 1,
         ]);
 
-        return $this->response->setStatusCode(201)->setJSON(['id' => $users->getInsertID()]);
+        return $this->response->setStatusCode(201)->setJSON(['id' => $id]);
     }
 
-    public function updateUser(int $id): ResponseInterface
+    public function updateUser(string $id): ResponseInterface
     {
         if ($error = $this->requireAdmin()) {
             return $error;
@@ -170,7 +172,7 @@ class AdminApi extends BaseController
         $isActive = $fields['is_active'];
         $role = $fields['role'];
         $currentIdentity = session()->get('auth_user') ?? [];
-        $currentUserId = (int) ($currentIdentity['id'] ?? 0);
+        $currentUserId = (string) ($currentIdentity['id'] ?? '');
         if ($id === $currentUserId && (! $isActive || $role !== 'admin')) {
             return $this->error('Anda tidak dapat menonaktifkan atau mengubah peran akun sendiri.');
         }

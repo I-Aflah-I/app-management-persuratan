@@ -17,7 +17,7 @@ class CreateCorrespondenceTables extends Migration
         $this->forge->createTable('letter_counters', true);
 
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true, 'auto_increment' => true],
+            'id' => ['type' => 'CHAR', 'constraint' => 36],
             'record_key' => ['type' => 'VARCHAR', 'constraint' => 40],
             'agenda_number' => ['type' => 'VARCHAR', 'constraint' => 50],
             'letter_number' => ['type' => 'VARCHAR', 'constraint' => 120],
@@ -31,7 +31,7 @@ class CreateCorrespondenceTables extends Migration
             'note' => ['type' => 'TEXT', 'null' => true],
             'is_public' => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
             'work_year' => ['type' => 'SMALLINT', 'unsigned' => true],
-            'created_by' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true],
+            'created_by' => ['type' => 'CHAR', 'constraint' => 36],
             'created_at' => ['type' => 'DATETIME', 'null' => true],
             'updated_at' => ['type' => 'DATETIME', 'null' => true],
         ]);
@@ -43,7 +43,7 @@ class CreateCorrespondenceTables extends Migration
         $this->forge->createTable('incoming_letters', true);
 
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true, 'auto_increment' => true],
+            'id' => ['type' => 'CHAR', 'constraint' => 36],
             'record_key' => ['type' => 'VARCHAR', 'constraint' => 40],
             'letter_number' => ['type' => 'VARCHAR', 'constraint' => 120],
             'letter_date' => ['type' => 'DATE'],
@@ -55,7 +55,7 @@ class CreateCorrespondenceTables extends Migration
             'note' => ['type' => 'TEXT', 'null' => true],
             'is_public' => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
             'work_year' => ['type' => 'SMALLINT', 'unsigned' => true],
-            'created_by' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true],
+            'created_by' => ['type' => 'CHAR', 'constraint' => 36],
             'created_at' => ['type' => 'DATETIME', 'null' => true],
             'updated_at' => ['type' => 'DATETIME', 'null' => true],
         ]);
@@ -67,15 +67,15 @@ class CreateCorrespondenceTables extends Migration
         $this->forge->createTable('outgoing_letters', true);
 
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true, 'auto_increment' => true],
+            'id' => ['type' => 'CHAR', 'constraint' => 36],
             'record_key' => ['type' => 'VARCHAR', 'constraint' => 50],
-            'incoming_letter_id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true],
+            'incoming_letter_id' => ['type' => 'CHAR', 'constraint' => 36],
             'target' => ['type' => 'VARCHAR', 'constraint' => 180],
             'instruction' => ['type' => 'TEXT'],
             'disposition_date' => ['type' => 'DATE'],
             'deadline' => ['type' => 'DATE', 'null' => true],
             'status' => ['type' => 'VARCHAR', 'constraint' => 30, 'default' => 'Menunggu'],
-            'created_by' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true],
+            'created_by' => ['type' => 'CHAR', 'constraint' => 36],
             'created_at' => ['type' => 'DATETIME', 'null' => true],
             'updated_at' => ['type' => 'DATETIME', 'null' => true],
         ]);
@@ -87,7 +87,7 @@ class CreateCorrespondenceTables extends Migration
         $this->forge->createTable('dispositions', true);
 
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true, 'auto_increment' => true],
+            'id' => ['type' => 'CHAR', 'constraint' => 36],
             'category' => ['type' => 'VARCHAR', 'constraint' => 80],
             'value' => ['type' => 'VARCHAR', 'constraint' => 180],
             'created_at' => ['type' => 'DATETIME', 'null' => true],
@@ -108,6 +108,7 @@ class CreateCorrespondenceTables extends Migration
         foreach ($defaults as $category => $values) {
             foreach ($values as $value) {
                 $this->db->table('letter_references')->insert([
+                    'id' => \App\Libraries\Uuid::v4(),
                     'category' => $category,
                     'value' => $value,
                     'created_at' => $now,

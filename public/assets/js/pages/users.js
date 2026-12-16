@@ -121,14 +121,14 @@ function userTable(rows) {
         <caption class="sr-only">Akun pengguna aplikasi</caption>
         <thead><tr><th scope="col">Nama</th><th scope="col">Username</th><th scope="col">Peran</th><th scope="col">Status</th><th scope="col">Login terakhir</th><th scope="col" class="cell-actions"><span class="sr-only">Aksi</span></th></tr></thead>
         <tbody>${rows.map(user => `<tr>
-            <td class="cell-primary" data-label="Nama"><div class="person"><span class="avatar avatar-sm" aria-hidden="true">${esc(initials(user.full_name))}</span><span class="person-copy"><strong>${esc(user.full_name)}</strong>${Number(user.id) === Number(appRoot.dataset.userId) ? '<small>Akun Anda</small>' : ''}</span></div></td>
+            <td class="cell-primary" data-label="Nama"><div class="person"><span class="avatar avatar-sm" aria-hidden="true">${esc(initials(user.full_name))}</span><span class="person-copy"><strong>${esc(user.full_name)}</strong>${String(user.id) === appRoot.dataset.userId ? '<small>Akun Anda</small>' : ''}</span></div></td>
             <td class="cell-code" data-label="Username">${esc(user.username)}</td>
             <td data-label="Peran"><span class="tag">${user.role === 'admin' ? 'Administrator' : 'Operator'}</span></td>
             <td data-label="Status"><span class="status ${Number(user.is_active) ? 'is-done' : 'is-wait'}">${Number(user.is_active) ? 'Aktif' : 'Nonaktif'}</span></td>
             <td data-label="Login terakhir">${user.last_login_at ? `<time datetime="${esc(String(user.last_login_at).slice(0, 10))}">${esc(formatDate(String(user.last_login_at).slice(0, 10)))}</time>` : 'Belum pernah'}</td>
             <td class="cell-actions"><div class="row-actions">
-                <button class="row-action" type="button" onclick="openUserForm(${Number(user.id)})">Ubah</button>
-                ${Number(user.id) !== Number(appRoot.dataset.userId) ? `<button class="row-action ${Number(user.is_active) ? 'is-danger' : ''}" type="button" onclick="toggleUser(${Number(user.id)})">${Number(user.is_active) ? 'Nonaktifkan' : 'Aktifkan'}</button>` : ''}
+                <button class="row-action" type="button" onclick="openUserForm(${jsString(String(user.id))})">Ubah</button>
+                ${String(user.id) !== appRoot.dataset.userId ? `<button class="row-action ${Number(user.is_active) ? 'is-danger' : ''}" type="button" onclick="toggleUser(${jsString(String(user.id))})">${Number(user.is_active) ? 'Nonaktifkan' : 'Aktifkan'}</button>` : ''}
             </div></td>
         </tr>`).join('')}</tbody>
     </table>`;
@@ -143,7 +143,7 @@ function resetUserFilters() {
 }
 
 function openUserForm(id = null) {
-    const user = id ? managedUsers.find(item => Number(item.id) === Number(id)) : null;
+    const user = id ? managedUsers.find(item => String(item.id) === String(id)) : null;
     if (id && !user) return;
     const editing = Boolean(user);
     const form = `<div class="form-grid">
@@ -177,7 +177,7 @@ async function saveUserForm(event) {
 }
 
 async function toggleUser(id) {
-    const user = managedUsers.find(item => Number(item.id) === Number(id));
+    const user = managedUsers.find(item => String(item.id) === String(id));
     if (!user) return;
     const action = Number(user.is_active) ? 'menonaktifkan' : 'mengaktifkan';
     if (!confirm(`Yakin ${action} akun ${user.full_name}?`)) return;

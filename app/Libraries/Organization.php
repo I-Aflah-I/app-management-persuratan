@@ -20,7 +20,7 @@ class Organization
      */
     public function settings(): array
     {
-        $row = db_connect()->table('application_settings')->where('id', 1)->get()->getRowArray();
+        $row = db_connect()->table('application_settings')->where('id', '00000000-0000-4000-8000-000000000001')->get()->getRowArray();
         $logoPath = $row['logo_path'] ?? null;
 
         return [

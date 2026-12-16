@@ -16,8 +16,8 @@ class AddAuditAndApprovalWorkflow extends Migration
         ]);
 
         $this->forge->addField([
-            'id' => ['type' => 'BIGINT', 'unsigned' => true, 'auto_increment' => true],
-            'actor_user_id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true, 'null' => true],
+            'id' => ['type' => 'CHAR', 'constraint' => 36],
+            'actor_user_id' => ['type' => 'CHAR', 'constraint' => 36, 'null' => true],
             'action' => ['type' => 'VARCHAR', 'constraint' => 40],
             'record_type' => ['type' => 'VARCHAR', 'constraint' => 40],
             'record_key' => ['type' => 'VARCHAR', 'constraint' => 80],
@@ -32,10 +32,10 @@ class AddAuditAndApprovalWorkflow extends Migration
         $this->forge->createTable('audit_events', true);
 
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true, 'auto_increment' => true],
-            'disposition_id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true],
+            'id' => ['type' => 'CHAR', 'constraint' => 36],
+            'disposition_id' => ['type' => 'CHAR', 'constraint' => 36],
             'stage_order' => ['type' => 'SMALLINT', 'unsigned' => true],
-            'approver_user_id' => ['type' => 'INT', 'constraint' => 10, 'unsigned' => true],
+            'approver_user_id' => ['type' => 'CHAR', 'constraint' => 36],
             'status' => ['type' => 'VARCHAR', 'constraint' => 20, 'default' => 'Menunggu'],
             'comment' => ['type' => 'TEXT', 'null' => true],
             'decided_at' => ['type' => 'DATETIME', 'null' => true],

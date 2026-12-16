@@ -3,6 +3,7 @@
 namespace App\Database\Seeds;
 
 use App\Libraries\InitialAdminBootstrap;
+use App\Libraries\Uuid;
 use CodeIgniter\Database\Seeder;
 use Faker\Factory;
 
@@ -58,7 +59,7 @@ class DatabaseSeeder extends Seeder
     private function seedApplicationSettings(): void
     {
         $exists = $this->db->table('application_settings')
-            ->where('id', 1)
+            ->where('id', '00000000-0000-4000-8000-000000000001')
             ->countAllResults();
 
         if ($exists > 0) {
@@ -66,7 +67,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->db->table('application_settings')->insert([
-            'id' => 1,
+            'id' => '00000000-0000-4000-8000-000000000001',
             'organization_name' => 'Ruang Arsip',
             'public_enabled' => 0,
             'updated_at' => date('Y-m-d H:i:s'),
@@ -88,6 +89,7 @@ class DatabaseSeeder extends Seeder
                 }
 
                 $this->db->table('letter_references')->insert([
+                    'id' => Uuid::v4(),
                     'category' => $category,
                     'value' => $value,
                     'created_at' => $now,
@@ -112,7 +114,9 @@ class DatabaseSeeder extends Seeder
         for ($index = 0; $index < 12; $index++) {
             $fullName = $faker->name();
             $username = strtolower(preg_replace('/[^a-z0-9]+/i', '.', $fullName)) . '.' . $faker->unique()->numberBetween(100, 99999);
+            $userId = Uuid::v4();
             $this->db->table('users')->insert([
+                'id' => $userId,
                 'username' => substr($username, 0, 80),
                 'full_name' => substr($fullName, 0, 160),
                 'password_hash' => password_hash($faker->password(14, 24), PASSWORD_DEFAULT),
@@ -121,7 +125,7 @@ class DatabaseSeeder extends Seeder
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
-            $users[] = (int) $this->db->insertID();
+            $users[] = $userId;
         }
 
         $letterTypes = ['Biasa', 'Undangan', 'Permohonan', 'Laporan', 'Pemberitahuan'];
@@ -135,7 +139,9 @@ class DatabaseSeeder extends Seeder
             $letterDate = $faker->dateTimeBetween('-3 years', 'now');
             $receivedDate = (clone $letterDate)->modify('+' . $faker->numberBetween(0, 7) . ' days');
             $year = (int) $receivedDate->format('Y');
+            $incomingId = Uuid::v4();
             $this->db->table('incoming_letters')->insert([
+                'id' => $incomingId,
                 'record_key' => bin2hex(random_bytes(16)),
                 'agenda_number' => sprintf('%d/%04d', $year, $index),
                 'letter_number' => strtoupper($faker->bothify('??/###/####')),
@@ -153,12 +159,13 @@ class DatabaseSeeder extends Seeder
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
-            $incomingIds[] = (int) $this->db->insertID();
+            $incomingIds[] = $incomingId;
         }
 
         for ($index = 1; $index <= $outgoingCount; $index++) {
             $letterDate = $faker->dateTimeBetween('-3 years', 'now');
             $this->db->table('outgoing_letters')->insert([
+                'id' => Uuid::v4(),
                 'record_key' => bin2hex(random_bytes(16)),
                 'letter_number' => sprintf('%03d/%s/%d', $index, strtoupper($faker->bothify('??')), $letterDate->format('Y')),
                 'letter_date' => $letterDate->format('Y-m-d'),
@@ -179,6 +186,7 @@ class DatabaseSeeder extends Seeder
         for ($index = 0; $index < 90; $index++) {
             $date = $faker->dateTimeBetween('-3 years', 'now');
             $this->db->table('dispositions')->insert([
+                'id' => Uuid::v4(),
                 'record_key' => bin2hex(random_bytes(20)),
                 'incoming_letter_id' => $faker->randomElement($incomingIds),
                 'target' => $faker->randomElement($departments),

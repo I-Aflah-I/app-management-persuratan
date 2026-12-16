@@ -11,7 +11,7 @@ final class InitialAdminBootstrapTest extends CIUnitTestCase
 
         db_connect()->query('DROP TABLE IF EXISTS db_users');
         db_connect()->query('CREATE TABLE db_users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id CHAR(36) PRIMARY KEY,
             username VARCHAR(80) NOT NULL UNIQUE,
             full_name VARCHAR(160) NOT NULL,
             password_hash VARCHAR(255) NOT NULL,
@@ -45,6 +45,7 @@ final class InitialAdminBootstrapTest extends CIUnitTestCase
         $this->assertTrue((new InitialAdminBootstrap())->ensureAdminExists());
 
         $admin = db_connect()->table('users')->where('username', 'bootstrap-admin')->get()->getRowArray();
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $admin['id']);
         $this->assertSame('admin', $admin['role']);
         $this->assertSame('Initial Admin', $admin['full_name']);
         $this->assertSame(1, (int) $admin['is_active']);
