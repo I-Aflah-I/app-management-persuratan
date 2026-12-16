@@ -187,7 +187,7 @@ function openForm(kind, id = null, presetLetterId = null) {
             </div>
             <div class="field full">
                 <label for="dispRecipients">Penerima notifikasi <span class="req" aria-hidden="true">*</span></label>
-                <select id="dispRecipients" multiple size="4" required>${(store.activeUsers || []).map(user => `<option value="${user.id}" ${user.id === Number(appRoot.dataset.userId) ? 'selected' : ''}>${esc(user.full_name)} (${esc(user.role)})</option>`).join('')}</select>
+                <select id="dispRecipients" multiple size="4" required>${(store.activeUsers || []).map(user => `<option value="${user.id}" ${String(user.id) === appRoot.dataset.userId ? 'selected' : ''}>${esc(user.full_name)} (${esc(user.role)})</option>`).join('')}</select>
                 <p class="field-hint">Pilih satu atau beberapa pengguna; notifikasi browser hanya muncul saat mereka membuka aplikasi.</p>
             </div>
             <div class="field full">
@@ -931,7 +931,7 @@ async function saveForm(event) {
             instruction: data.instruction,
             date: dmyToIso(data.date),
             deadline: data.deadline ? dmyToIso(data.deadline) : '',
-            recipientUserIds: [...form.querySelector('#dispRecipients').selectedOptions].map(option => Number(option.value)),
+            recipientUserIds: [...form.querySelector('#dispRecipients').selectedOptions].map(option => option.value),
         };
     } else {
         payload = { ...data };

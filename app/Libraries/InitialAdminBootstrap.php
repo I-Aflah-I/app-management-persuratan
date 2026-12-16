@@ -27,6 +27,7 @@ class InitialAdminBootstrap
         }
 
         $users->insert([
+            'id'            => Uuid::v4(),
             'username'      => $username,
             'full_name'     => $fullName !== '' ? $fullName : 'Administrator',
             'password_hash' => password_hash($password, PASSWORD_DEFAULT),

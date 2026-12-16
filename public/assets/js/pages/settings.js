@@ -105,7 +105,7 @@ function settingsView() {
 }
 
 function approvalWorkflowRows() {
-    return (store.settings?.approval_workflow || []).map((selected, index) => `<div class="field"><label for="approvalStage${index}">Tahap ${index + 1}</label><div class="filter-field"><select class="select approval-stage" id="approvalStage${index}"><option value="">Pilih penyetuju</option>${(store.activeUsers || []).map(user => `<option value="${user.id}" ${Number(selected) === Number(user.id) ? 'selected' : ''}>${esc(user.full_name)} (${esc(user.role)})</option>`).join('')}</select><button class="btn btn-sm" type="button" onclick="this.closest('.field').remove()">Hapus tahap</button></div></div>`).join('');
+    return (store.settings?.approval_workflow || []).map((selected, index) => `<div class="field"><label for="approvalStage${index}">Tahap ${index + 1}</label><div class="filter-field"><select class="select approval-stage" id="approvalStage${index}"><option value="">Pilih penyetuju</option>${(store.activeUsers || []).map(user => `<option value="${user.id}" ${String(selected) === String(user.id) ? 'selected' : ''}>${esc(user.full_name)} (${esc(user.role)})</option>`).join('')}</select><button class="btn btn-sm" type="button" onclick="this.closest('.field').remove()">Hapus tahap</button></div></div>`).join('');
 }
 
 function addApprovalStage() {
@@ -116,7 +116,7 @@ function addApprovalStage() {
 }
 
 async function saveApprovalWorkflow() {
-    const stages = [...document.querySelectorAll('.approval-stage')].map(select => Number(select.value)).filter(Boolean);
+    const stages = [...document.querySelectorAll('.approval-stage')].map(select => select.value).filter(Boolean);
     if (stages.length !== document.querySelectorAll('.approval-stage').length || new Set(stages).size !== stages.length) {
         toast('Pilih penyetuju berbeda untuk setiap tahap.');
         return;

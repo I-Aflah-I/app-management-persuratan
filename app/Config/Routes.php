@@ -57,7 +57,7 @@ $routes->group('api', ['filter' => 'auth'], static function ($routes): void {
     $routes->delete('settings/logo', 'AdminApi::deleteLogo');
     $routes->get('users', 'AdminApi::users');
     $routes->post('users', 'AdminApi::createUser');
-    $routes->put('users/(:num)', 'AdminApi::updateUser/$1');
+    $routes->put('users/(:segment)', 'AdminApi::updateUser/$1');
 });
 
 $routes->get('admin/backup.sql', 'DatabaseBackup::download', ['filter' => 'auth']);

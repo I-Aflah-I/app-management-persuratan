@@ -1,1 +1,0 @@
-- For navigation UI, prefers the sidebar collapse control mounted on the sidebar’s outer edge (not inside its contents) and smooth, natural-feeling animations rather than stiff transitions. Confidence: 0.9

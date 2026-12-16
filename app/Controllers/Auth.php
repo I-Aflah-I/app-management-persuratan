@@ -56,7 +56,7 @@ class Auth extends BaseController
 
         session()->regenerate(true);
         session()->set('auth_user', [
-            'id'        => (int) $user['id'],
+            'id'        => $user['id'],
             'username'  => $user['username'],
             'full_name' => $user['full_name'],
             'role'      => $user['role'],
@@ -87,7 +87,7 @@ class Auth extends BaseController
 
         $identity = session()->get('auth_user') ?? [];
         $users = new UserModel();
-        $user = $users->find((int) ($identity['id'] ?? 0));
+        $user = $users->find($identity['id'] ?? '');
         if (! $user || ! password_verify($currentPassword, $user['password_hash'])) {
             return $this->response->setStatusCode(422)->setJSON(['error' => 'Kata sandi saat ini tidak valid.']);
         }
